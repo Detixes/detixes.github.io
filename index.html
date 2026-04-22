@@ -8,39 +8,25 @@
 body {
   margin: 0;
   font-family: Arial, sans-serif;
-  background: radial-gradient(circle at center, #0a0a0a, #000);
+  background: black;
   color: white;
   overflow: hidden;
 }
 
-/* background */
-.lines {
+/* MATRIX CANVAS */
+#matrix {
   position: fixed;
-  width: 100%;
-  height: 100%;
-  background: repeating-linear-gradient(
-    90deg,
-    rgba(0,255,255,0.05) 0px,
-    rgba(0,255,255,0.05) 1px,
-    transparent 1px,
-    transparent 40px
-  );
-  animation: move 5s linear infinite;
+  top: 0;
+  left: 0;
   z-index: 0;
-  pointer-events: none;
 }
 
-@keyframes move {
-  from { transform: translateX(0); }
-  to { transform: translateX(40px); }
-}
-
-/* content sits above background */
+/* MAIN CONTENT */
 .container {
   position: relative;
   z-index: 2;
   text-align: center;
-  padding-top: 18vh;
+  padding-top: 15vh;
 }
 
 h1 {
@@ -53,12 +39,14 @@ h1 {
 p {
   color: #aaa;
   font-size: 16px;
+  max-width: 800px;
+  margin: 20px auto;
 }
 
-/* buttons */
+/* BUTTONS */
 .btn {
   display: block;
-  margin: 30px auto;
+  margin: 15px auto;
   padding: 15px 40px;
   background: transparent;
   border: 2px solid #00f7ff;
@@ -74,72 +62,155 @@ p {
   box-shadow: 0 0 20px #00f7ff;
 }
 
-/* hidden content */
+/* hidden section */
 #full {
   display: none;
-  max-width: 900px;
-  margin: auto;
 }
 
+/* FEATURES */
 ul {
   list-style: none;
   padding: 0;
   color: #00f7ff;
+  font-weight: bold;
+}
+
+/* LOADING SCREEN */
+#loading {
+  position: fixed;
+  inset: 0;
+  background: black;
+  display: none;
+  z-index: 999;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+}
+
+.bar {
+  width: 300px;
+  height: 10px;
+  border: 2px solid #00f7ff;
+  margin-top: 20px;
+  overflow: hidden;
+}
+
+.fill {
+  height: 100%;
+  width: 0%;
+  background: #00f7ff;
+  animation: load 3s linear forwards;
+}
+
+@keyframes load {
+  to { width: 100%; }
 }
 </style>
 </head>
 
 <body>
 
-<div class="lines"></div>
+<canvas id="matrix"></canvas>
+
+<!-- LOADING SCREEN -->
+<div id="loading">
+  <div style="color:#00f7ff;">DOWNLOADING...</div>
+  <div class="bar"><div class="fill"></div></div>
+</div>
 
 <div class="container">
 
 <h1>DETIXES</h1>
-
 <p>Next-generation Roblox UI & tools</p>
 
-<!-- intro -->
+<!-- INTRO -->
 <div id="intro">
-  <button class="btn" onclick="openExplore()">Explore</button>
+  <button class="btn" onclick="explore()">Explore</button>
 </div>
 
-<!-- full section -->
+<!-- FULL CONTENT -->
 <div id="full">
 
 <p>
-Detixes is a next-generation UI framework designed for Roblox developers who want clean, modern, and high-performance interface systems. It focuses on smooth animations, neon-inspired visuals, and scalable architecture that can be used in both small and large projects.
+Detixes is a futuristic UI framework designed for Roblox developers who want modern, clean, and high-performance interface systems. It focuses on neon-inspired visuals, smooth interactions, and scalable architecture.
 </p>
 
 <p>
-The system is built to be modular and efficient, allowing developers to easily expand features without breaking existing UI structures. It is designed for long-term usability, giving creators a stable foundation for professional-level game interfaces.
+It is built to stay modular and flexible, allowing creators to expand systems easily without breaking functionality. Detixes is designed for both small projects and large-scale game interfaces.
 </p>
 
 <ul>
-  <li>✔ Smooth neon UI system</li>
-  <li>✔ Modular structure</li>
-  <li>✔ Optimized performance</li>
-  <li>✔ Futuristic design style</li>
+  <li>✔ Smooth UI system</li>
+  <li>✔ Modular design</li>
+  <li>✔ High performance</li>
+  <li>✔ Neon futuristic style</li>
   <li>✔ Easy integration</li>
 </ul>
 
-<button class="btn">Download</button>
-<button class="btn" onclick="copyText()">Link</button>
+<button class="btn" onclick="download()">Download</button>
+<button class="btn" onclick="copyLink()">Link</button>
 
 </div>
 
 </div>
 
 <script>
-function openExplore() {
+
+/* EXPLORE */
+function explore() {
   document.getElementById("intro").style.display = "none";
   document.getElementById("full").style.display = "block";
 }
 
-function copyText() {
+/* FAKE DOWNLOAD */
+function download() {
+  const load = document.getElementById("loading");
+  load.style.display = "flex";
+
+  setTimeout(() => {
+    window.location.href = "file.zip"; // CHANGE THIS TO YOUR FILE
+  }, 3000);
+}
+
+/* COPY TEXT */
+function copyLink() {
   navigator.clipboard.writeText("Test");
   alert("Copied: Test");
 }
+
+/* MATRIX */
+const canvas = document.getElementById("matrix");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+const letters = "01DETIXESROBLOXUIFX".split("");
+const fontSize = 14;
+const columns = canvas.width / fontSize;
+
+const drops = Array(Math.floor(columns)).fill(1);
+
+function draw() {
+  ctx.fillStyle = "rgba(0,0,0,0.05)";
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+
+  ctx.fillStyle = "#00f7ff";
+  ctx.font = fontSize + "px monospace";
+
+  for (let i = 0; i < drops.length; i++) {
+    const text = letters[Math.floor(Math.random()*letters.length)];
+    ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+    if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+      drops[i] = 0;
+    }
+    drops[i]++;
+  }
+}
+
+setInterval(draw, 33);
+
 </script>
 
 </body>
